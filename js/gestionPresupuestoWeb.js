@@ -71,6 +71,22 @@ function mostrarGastoWeb (idElemento,gasto){
 
         borrarBoton.addEventListener("click", borrarManejador);
         divGasto.append(borrarBoton);
+
+        //editar gasto con formulario NO COMPLETADO
+
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        var formulario = plantillaFormulario.querySelector("form");
+        //let botonAnyadirGasto = formulario.querySelector("buton")
+
+        let editarFormBoton = document.createElement("button")
+        editarFormBoton.textContent = "Borrar";
+        editarFormBoton.className = "gasto-borrar";
+
+        let editarFormBoton = new borrarHandle();
+        editarFormBoton.gasto = gasto;
+
+        editarFormBoton.addEventListener("click", editarFormBoton);
+        divGasto.append(editarFormBoton);
 }
 
 
@@ -172,6 +188,16 @@ function borrarEtiquetasHandle(){
     }
 
 }
+
+function nuevoGastoWebFormulario(){
+    this.handleEvent = function(){
+        
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        var formulario = plantillaFormulario.querySelector("form");
+    }
+
+}
+
 
 
 export{
