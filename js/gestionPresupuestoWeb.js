@@ -1,29 +1,29 @@
 import * as gP from "./gestionPresupuesto.js";
 
-function mostrarDatoEnId (idElemento, valor){
-    
- document.getElementById(idElemento).textContent = valor;
+function mostrarDatoEnId(idElemento, valor) {
+
+    document.getElementById(idElemento).textContent = valor;
 
 }
 
-function mostrarGastoWeb (idElemento,gasto){
+function mostrarGastoWeb(idElemento, gasto) {
     let divGasto = document.createElement("div")
     divGasto.className = "gasto";
     document.getElementById(idElemento).append(divGasto)
 
 
     let divGastoDesc = document.createElement("div")
-    divGastoDesc.className ="gasto-descripcion"
+    divGastoDesc.className = "gasto-descripcion"
     divGastoDesc.textContent = gasto.descripcion
     divGasto.append(divGastoDesc)
 
 
     let divGastoFecha = document.createElement("div")
-    divGastoFecha.className ="gasto-fecha"
+    divGastoFecha.className = "gasto-fecha"
     divGastoFecha.textContent = new Date(gasto.fecha).toLocaleDateString("es-ES");// poner fecha legible
     divGasto.append(divGastoFecha)
-   
-   
+
+
     let divGastoValor = document.createElement("div")
     divGastoValor.className = "gasto-valor"
     divGastoValor.textContent = gasto.valor.toFixed(2)
@@ -31,14 +31,14 @@ function mostrarGastoWeb (idElemento,gasto){
 
 
     let divGastoEtiq = document.createElement("div")
-    divGastoEtiq.className ="gasto-etiquetas"
+    divGastoEtiq.className = "gasto-etiquetas"
 
 
 
-    for(let etiqueta of gasto.etiquetas) {
+    for (let etiqueta of gasto.etiquetas) {
         let spanEtiquetas = document.createElement("span")
-        spanEtiquetas.className ="gasto-etiquetas-etiqueta"
-        spanEtiquetas.textContent = etiqueta 
+        spanEtiquetas.className = "gasto-etiquetas-etiqueta"
+        spanEtiquetas.textContent = etiqueta
 
         let etiquetaManejador = new borrarEtiquetasHandle();
         etiquetaManejador.gasto = gasto;
@@ -48,45 +48,34 @@ function mostrarGastoWeb (idElemento,gasto){
         divGastoEtiq.append(spanEtiquetas)
 
     };
-        divGasto.append(divGastoEtiq)
+    divGasto.append(divGastoEtiq)
 
-        //creacion del boton EDITAR en la web
-        let editarBoton = document.createElement("button");
-        editarBoton.textContent = "Editar";
-        editarBoton.className = "gasto-editar";
+    //creacion del boton EDITAR en la web
+    let editarBoton = document.createElement("button");
+    editarBoton.textContent = "Editar";
+    editarBoton.className = "gasto-editar";
 
-        let editarManejador = new editarHandle();
-        editarManejador.gasto = gasto;
+    let editarManejador = new editarHandle();
+    editarManejador.gasto = gasto;
 
-        editarBoton.addEventListener("click", editarManejador);
-        divGasto.append(editarBoton);
+    editarBoton.addEventListener("click", editarManejador);
+    divGasto.append(editarBoton);
 
-        //creacion del boton BORRAR en la web
-        let borrarBoton = document.createElement("button")
-        borrarBoton.textContent = "Borrar";
-        borrarBoton.className = "gasto-borrar";
+    //creacion del boton BORRAR en la web
+    let borrarBoton = document.createElement("button")
+    borrarBoton.textContent = "Borrar";
+    borrarBoton.className = "gasto-borrar";
 
-        let borrarManejador = new borrarHandle();
-        borrarManejador.gasto = gasto;
+    let borrarManejador = new borrarHandle();
+    borrarManejador.gasto = gasto;
 
-        borrarBoton.addEventListener("click", borrarManejador);
-        divGasto.append(borrarBoton);
+    borrarBoton.addEventListener("click", borrarManejador);
+    divGasto.append(borrarBoton);
 
-        //editar gasto con formulario NO COMPLETADO
+    /*//editar gasto con formulario NO COMPLETADO
 
-        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
-        var formulario = plantillaFormulario.querySelector("form");
-        //let botonAnyadirGasto = formulario.querySelector("buton")
-
-        let editarFormBoton = document.createElement("button")
-        editarFormBoton.textContent = "Borrar";
-        editarFormBoton.className = "gasto-borrar";
-
-        let editarFormBoton = new borrarHandle();
-        editarFormBoton.gasto = gasto;
-
-        editarFormBoton.addEventListener("click", editarFormBoton);
-        divGasto.append(editarFormBoton);
+    let nuevoGasto = new nuevoGastoWebFormulario();
+    editarManejador.gasto = gasto;*/
 }
 
 
@@ -119,36 +108,36 @@ function mostrarGastosAgrupadosWeb(idElemento, agrup, periodo) {
     }
 }
 
-function repintar(){
+function repintar() {
     mostrarDatoEnId("presupuesto", gP.mostrarPresupuesto());
     mostrarDatoEnId("gastos-totales", gP.calcularTotalGastos());
     mostrarDatoEnId("balance-total", gP.calcularBalance());
     document.getElementById("listado-gastos-completo").innerHTML = "";
 
-    for( let gasto of gP.listarGastos()){
+    for (let gasto of gP.listarGastos()) {
         mostrarGastoWeb("listado-gastos-completo", gasto);
     }
 
 }
 
 // Función actualizarPresupuestoWeb y botón actualizarpresupuesto
-function actualizarPresupuestoWeb(){
+function actualizarPresupuestoWeb() {
     gP.actualizarPresupuesto(parseInt(prompt("introduzca su presupuesto")))
     repintar();
 }
 
 let botonActualizarPresupuesto = document.getElementById("actualizarpresupuesto")
-botonActualizarPresupuesto.addEventListener("click",actualizarPresupuestoWeb)
+botonActualizarPresupuesto.addEventListener("click", actualizarPresupuestoWeb)
 
-function nuevoGastoWeb(){
+function nuevoGastoWeb() {
     let des = prompt("introduzca la descripcion");
     let valor = parseInt(prompt("introduzca el valor"));
     let fecha = prompt("introduzca la fecha");
     let etiquetas = prompt("introduzca las etiquetas").split(","); //convierte el string en un array
-    
 
-    let gasto = new gP.CrearGasto(des,valor,fecha,etiquetas);
-    
+
+    let gasto = new gP.CrearGasto(des, valor, fecha, etiquetas);
+
     gP.anyadirGasto(gasto);
     repintar();
 }
@@ -156,7 +145,7 @@ document.getElementById("anyadirgasto").addEventListener("click", nuevoGastoWeb)
 
 
 function editarHandle() {
-    this.handleEvent = function() {
+    this.handleEvent = function () {
         let des = prompt("Descripción: " + this.gasto.descripcion);
         let valor = parseFloat(prompt("Valor: " + this.gasto.valor));
         let fecha = prompt("Fecha: " + this.gasto.fecha);
@@ -172,35 +161,68 @@ function editarHandle() {
 
 }
 
-function borrarHandle(){
-    this.handleEvent = function(){
-        gP.borrarGasto(this.gasto.id) 
+function borrarHandle() {
+    this.handleEvent = function () {
+        gP.borrarGasto(this.gasto.id)
         repintar()
     }
 
 }
 
-function borrarEtiquetasHandle(){
-    this.handleEvent = function(){
-        
+function borrarEtiquetasHandle() {
+    this.handleEvent = function () {
+
         this.gasto.borrarEtiquetas(this.etiqueta);
         repintar()
     }
 
 }
 
-function nuevoGastoWebFormulario(){
-    this.handleEvent = function(){
-        
-        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
-        var formulario = plantillaFormulario.querySelector("form");
-    }
+function nuevoGastoWebFormulario(event) {
 
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    var form = plantillaFormulario.querySelector("form");
+    event.currentTarget.disabled = true // Desactiva el botón pulsado.
+    // event.currentTarget es una referencia directa al elemento HTML al 
+    // que le asignaste el addEventListener que se está ejecutando en ese instante.
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault(); // Evita que la pagina se recargue
+        
+        let des = event.currentTarget.elements.descripcion.value;
+        let valor = Number(event.currentTarget.elements.valor.value);
+        let fecha = event.currentTarget.elements.fecha.value;
+        let etiquetas = event.currentTarget.elements.etiquetas.value.split(",");
+
+        let nGasto = new gP.CrearGasto(des, valor, fecha, ...etiquetas)
+        gP.anyadirGasto(nGasto)
+        repintar()
+        
+        document.getElementById("anyadirgasto-formulario").disabled = false;
+    });
+
+    let botonCancelar = form.querySelector("button.cancelar");
+    let cancelarObj = new cancelarHandle();// crea un objeto en memoria que contiene el método handleEvent
+    cancelarObj.formCancelar = form;
+    cancelarObj.botonAnyadir = event.currentTarget;
+    botonCancelar.addEventListener("click", cancelarObj);
+
+    event.currentTarget.disabled = true;
+    document.getElementById("controlesprincipales").append(plantillaFormulario);
 }
 
+function cancelarHandle(event) {
+this.handleEvent = function (event) {   
+        this.formCancelar.remove();
+        this.botonAnyadir.disabled = false;
+    };
+    
 
+}
+document.getElementById("anyadirgasto-formulario").addEventListener("click", nuevoGastoWebFormulario);
+// Le asignamos el evento a anyadirgasto-formulario.
 
-export{
+export {
     mostrarDatoEnId,
     mostrarGastoWeb,
     mostrarGastosAgrupadosWeb
