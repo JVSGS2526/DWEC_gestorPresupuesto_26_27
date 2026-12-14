@@ -40,7 +40,7 @@ function mostrarGastoWeb(idElemento, gasto) {
         spanEtiquetas.className = "gasto-etiquetas-etiqueta"
         spanEtiquetas.textContent = etiqueta
 
-        let etiquetaManejador = new borrarEtiquetasHandle();
+        let etiquetaManejador = new BorrarEtiquetasHandle();
         etiquetaManejador.gasto = gasto;
         etiquetaManejador.etiqueta = etiqueta;
 
@@ -55,7 +55,7 @@ function mostrarGastoWeb(idElemento, gasto) {
     editarBoton.textContent = "Editar";
     editarBoton.className = "gasto-editar";
 
-    let editarManejador = new editarHandle();
+    let editarManejador = new EditarHandle();
     editarManejador.gasto = gasto;
 
     editarBoton.addEventListener("click", editarManejador);
@@ -66,7 +66,7 @@ function mostrarGastoWeb(idElemento, gasto) {
     borrarBoton.textContent = "Borrar";
     borrarBoton.className = "gasto-borrar";
 
-    let borrarManejador = new borrarHandle();
+    let borrarManejador = new BorrarHandle();
     borrarManejador.gasto = gasto;
 
     borrarBoton.addEventListener("click", borrarManejador);
@@ -78,7 +78,7 @@ function mostrarGastoWeb(idElemento, gasto) {
     editarBotonForm.textContent = "Editar";
     editarBotonForm.className = "gasto-editar-formulario";
 
-    let editarManejadorForm = new editarHandleFormulario();
+    let editarManejadorForm = new EditarHandleFormulario();
     editarManejadorForm.gasto = gasto;
 
     editarBotonForm.addEventListener("click", editarManejadorForm);
@@ -151,7 +151,7 @@ function nuevoGastoWeb() {
 document.getElementById("anyadirgasto").addEventListener("click", nuevoGastoWeb);
 
 
-function editarHandle() {
+function EditarHandle() {
     this.handleEvent = function () {
         let des = prompt("Descripción: " + this.gasto.descripcion);
         let valor = parseFloat(prompt("Valor: " + this.gasto.valor));
@@ -168,7 +168,7 @@ function editarHandle() {
 
 }
 
-function borrarHandle() {
+function BorrarHandle() {
     this.handleEvent = function () {
         gP.borrarGasto(this.gasto.id)
         repintar()
@@ -176,7 +176,7 @@ function borrarHandle() {
 
 }
 
-function borrarEtiquetasHandle() {
+function BorrarEtiquetasHandle() {
     this.handleEvent = function () {
 
         this.gasto.borrarEtiquetas(this.etiqueta);
@@ -185,21 +185,22 @@ function borrarEtiquetasHandle() {
 
 }
 
+
 function nuevoGastoWebFormulario(event) {
 
     let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
-    var form = plantillaFormulario.querySelector("form");
+    let form = plantillaFormulario.querySelector("form");
     event.currentTarget.disabled = true // Desactiva el botón pulsado.
     // event.currentTarget es una referencia directa al elemento HTML al 
     // que le asignaste el addEventListener que se está ejecutando en ese instante.
 
-    form.addEventListener("submit", function (event) {
-        event.preventDefault(); // Evita que la pagina se recargue
+    form.addEventListener("submit", function (e) {
+        e.preventDefault(); // Evita que la pagina se recargue
         
-        let des = event.currentTarget.elements.descripcion.value;
-        let valor = Number(event.currentTarget.elements.valor.value);
-        let fecha = event.currentTarget.elements.fecha.value;
-        let etiquetas = event.currentTarget.elements.etiquetas.value.split(",");
+        let des = e.currentTarget.elements.descripcion.value;
+        let valor = Number(e.currentTarget.elements.valor.value);
+        let fecha = e.currentTarget.elements.fecha.value;
+        let etiquetas = e.currentTarget.elements.etiquetas.value.split(",");
 
         let nGasto = new gP.CrearGasto(des, valor, fecha, ...etiquetas)
         gP.anyadirGasto(nGasto)
@@ -209,25 +210,79 @@ function nuevoGastoWebFormulario(event) {
     });
 
     let botonCancelar = form.querySelector("button.cancelar");
-    let cancelarObj = new cancelarHandle();// crea un objeto en memoria que contiene el método handleEvent
+    let cancelarObj = new CancelarHandle();// crea un objeto en memoria que contiene el método handleEvent
     cancelarObj.formCancelar = form;
     cancelarObj.botonAnyadir = event.currentTarget;
     botonCancelar.addEventListener("click", cancelarObj);
 
     event.currentTarget.disabled = true;
-    document.getElementById("controlesprincipales").append(plantillaFormulario);
+    document.getElementById("controlesprincipales").append(form);
 }
 
-function cancelarHandle(event) {
+function CancelarHandle(event) {
 this.handleEvent = function (event) {   
         this.formCancelar.remove();
         this.botonAnyadir.disabled = false;
     };
-    
 
 }
 document.getElementById("anyadirgasto-formulario").addEventListener("click", nuevoGastoWebFormulario);
 // Le asignamos el evento a anyadirgasto-formulario.
+
+
+
+function EditarHandleFormulario (){
+    this.handleEvent = function(event){
+
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        var form = plantillaFormulario.querySelector("form");
+        event.currentTarget.disabled = true // Desactiva el botón pulsado.
+        // event.currentTarget es una referencia directa al elemento HTML al 
+        // que le asignaste el addEventListener que se está ejecutando en ese instante.
+
+        // Mostramos datos actuales
+        form.elements.descripcion.value = this.gasto.descripcion;
+        form.elements.valor.value = this.gasto.valor;
+        // La fecha suele guardarse en milisegundos; el input date necesita formato AAAA-MM-DD
+        form.elements.fecha.value = new Date(this.gasto.fecha).toISOString().slice(0, 10);
+        // Las etiquetas son un array; las unes separadas por comas
+        form.elements.etiquetas.value = this.gasto.etiquetas.join(",");
+
+
+        // Creamos el objeto manejador del submit y le pasamos el gasto
+        let submitObj = new SubmitEditarHandleFormulario();
+        submitObj.gasto = this.gasto;
+        form.addEventListener("submit", submitObj);
+
+        // Botón cancelar
+        let botonCancelar = form.querySelector("button.cancelar");
+        let cancelarObj = new CancelarHandle();// crea un objeto en memoria que contiene el método handleEvent
+        cancelarObj.formCancelar = form;
+        cancelarObj.botonAnyadir = event.currentTarget;
+        botonCancelar.addEventListener("click", cancelarObj);
+
+        // Insertamos el formulario dentro del div del gasto
+        event.currentTarget.parentNode.append(form)
+    }
+}
+
+
+
+function SubmitEditarHandleFormulario(){
+    this.handleEvent = function(event){
+    event.preventDefault();// Evita que la pagina se recargue
+
+        this.gasto.actualizarDescripcion(event.currentTarget.elements.descripcion.value);
+        this.gasto.actualizarValor(Number(event.currentTarget.elements.valor.value));
+        this.gasto.actualizarFecha(event.currentTarget.elements.fecha.value);
+        this.gasto.anyadirEtiquetas(event.currentTarget.elements.etiquetas.value.split(","));
+            
+        repintar()
+    }
+}
+
+
+
 
 export {
     mostrarDatoEnId,
