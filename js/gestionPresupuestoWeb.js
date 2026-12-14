@@ -72,10 +72,17 @@ function mostrarGastoWeb(idElemento, gasto) {
     borrarBoton.addEventListener("click", borrarManejador);
     divGasto.append(borrarBoton);
 
-    /*//editar gasto con formulario NO COMPLETADO
+    //editar gasto con formulario
 
-    let nuevoGasto = new nuevoGastoWebFormulario();
-    editarManejador.gasto = gasto;*/
+    let editarBotonForm = document.createElement("button");
+    editarBotonForm.textContent = "Editar";
+    editarBotonForm.className = "gasto-editar-formulario";
+
+    let editarManejadorForm = new editarHandleFormulario();
+    editarManejadorForm.gasto = gasto;
+
+    editarBotonForm.addEventListener("click", editarManejadorForm);
+    divGasto.append(editarBotonForm);
 }
 
 
